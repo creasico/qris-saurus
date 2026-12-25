@@ -78,6 +78,12 @@ Each gateway exposes an adapter from `qris-saurus`:
 - `xenditAdapter`
 - `duitkuAdapter`
 - `dokuAdapter`
+- `doitAdapter`
+- `tripayAdapter`
+- `ipaymuAdapter`
+- `durianpayAdapter`
+- `pivotAdapter`
+- `paperAdapter`
 
 ### Types
 
@@ -206,9 +212,15 @@ Terminal statuses: **paid**, **expired**, **failed**, **cancelled**.
 
 ## Official API references
 
-| Gateway  | API docs                                             |
-| -------- | ---------------------------------------------------- |
-| Midtrans | https://docs.midtrans.com/reference/qris             |
-| Xendit   | https://developers.xendit.co/api-reference/#qr-codes |
-| Duitku   | https://docs.duitku.com                              |
-| DOKU     | https://developers.doku.com                          |
+| Gateway   | API docs                                                      |
+| --------- | ------------------------------------------------------------- |
+| Midtrans  | https://docs.midtrans.com/reference/qris                      |
+| Xendit    | https://developers.xendit.co/api-reference/#qr-codes          |
+| Duitku    | https://docs.duitku.com                                       |
+| DOKU      | https://developers.doku.com                                   |
+| doit.id   | https://doit.id/docs/                                         |
+| TriPay    | https://tripay.co.id/developer                                |
+| iPaymu    | https://ipaymu.com/api-collection                             |
+| Durianpay | https://docs.durianpay.id                                     |
+| Pivot     | https://pivot-payment.gitbook.io/pivot-docs/                  |
+| Paper.id  | https://open-api-paper-id.readme.io/reference/get-started     |

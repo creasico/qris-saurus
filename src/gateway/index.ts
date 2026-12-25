@@ -1,8 +1,14 @@
 import type { PaymentStatusResult } from "../core/types";
+import { DoitAdapter } from "../providers/adapters/doit";
 import { DokuAdapter } from "../providers/adapters/doku";
 import { DuitkuAdapter } from "../providers/adapters/duitku";
+import { DurianpayAdapter } from "../providers/adapters/durianpay";
+import { IpaymuAdapter } from "../providers/adapters/ipaymu";
 import { MidtransAdapter } from "../providers/adapters/midtrans";
+import { PaperAdapter } from "../providers/adapters/paper";
+import { PivotAdapter } from "../providers/adapters/pivot";
 import type { PollOptions } from "../providers/adapters/poller";
+import { TripayAdapter } from "../providers/adapters/tripay";
 import type {
   ApiQrCreateOptions,
   CheckoutResult,
@@ -11,10 +17,13 @@ import type {
   CreatePaymentRequest,
   CreateQrisPaymentRequest,
   CreateVirtualAccountPaymentRequest,
+  DoitConfig,
+  DurianpayConfig,
   EwalletPaymentResult,
   MidtransConfig,
   MidtransNotificationOptions,
   PaymentResult,
+  PivotConfig,
   QrisPaymentResult,
   ProviderCapabilities,
   VirtualAccountPaymentResult,
@@ -40,6 +49,12 @@ const BUILTIN_ADAPTERS: Record<string, () => GatewayAdapter> = {
   xendit: () => new XenditAdapter(),
   duitku: () => new DuitkuAdapter(),
   doku: () => new DokuAdapter(),
+  doit: () => new DoitAdapter(),
+  tripay: () => new TripayAdapter(),
+  ipaymu: () => new IpaymuAdapter(),
+  durianpay: () => new DurianpayAdapter(),
+  pivot: () => new PivotAdapter(),
+  paper: () => new PaperAdapter(),
 };
 
 function createAdapter(provider: string, customAdapters: Map<string, () => GatewayAdapter>): GatewayAdapter {
@@ -117,6 +132,128 @@ function resolveConfig(config: GatewayConfig, customAdapters: Map<string, () => 
       terminalId,
       sandbox,
       ...(virtualAccountPartnerServiceId ? { virtualAccountPartnerServiceId } : {}),
+    };
+  }
+
+  if (config.provider === "doit") {
+    const apiKey = config.apiKey || env.DOIT_API_KEY;
+    if (!apiKey) {
+      throw new ConfigurationError(
+        "doit.id apiKey is required. Pass it in config or set DOIT_API_KEY env var.",
+      );
+    }
+    const webhookSecret = config.webhookSecret || env.DOIT_WEBHOOK_SECRET;
+    const returnUrl = config.returnUrl || env.DOIT_RETURN_URL;
+    return {
+      ...config,
+      apiKey,
+      ...(webhookSecret ? { webhookSecret } : {}),
+      ...(returnUrl ? { returnUrl } : {}),
+    };
+  }
+
+  if (config.provider === "tripay") {
+    const apiKey = config.apiKey || env.TRIPAY_API_KEY;
+    const privateKey = config.privateKey || env.TRIPAY_PRIVATE_KEY;
+    const merchantCode = config.merchantCode || env.TRIPAY_MERCHANT_CODE;
+    if (!apiKey || !privateKey || !merchantCode) {
+      throw new ConfigurationError(
+        "TriPay apiKey, privateKey, and merchantCode are required. Pass them in config or set TRIPAY_API_KEY, TRIPAY_PRIVATE_KEY, and TRIPAY_MERCHANT_CODE env vars.",
+      );
+    }
+    const sandbox = config.sandbox ?? env.TRIPAY_SANDBOX === "true";
+    const callbackUrl = config.callbackUrl || env.TRIPAY_CALLBACK_URL;
+    const returnUrl = config.returnUrl || env.TRIPAY_RETURN_URL;
+    return {
+      ...config,
+      apiKey,
+      privateKey,
+      merchantCode,
+      sandbox,
+      ...(callbackUrl ? { callbackUrl } : {}),
+      ...(returnUrl ? { returnUrl } : {}),
+    };
+  }
+
+  if (config.provider === "ipaymu") {
+    const va = config.va || env.IPAYMU_VA;
+    const apiKey = config.apiKey || env.IPAYMU_API_KEY;
+    const notifyUrl = config.notifyUrl || env.IPAYMU_NOTIFY_URL;
+    if (!va || !apiKey) {
+      throw new ConfigurationError(
+        "iPaymu va and apiKey are required. Pass them in config or set IPAYMU_VA and IPAYMU_API_KEY env vars.",
+      );
+    }
+    if (!notifyUrl) {
+      throw new ConfigurationError(
+        "iPaymu notifyUrl is required. Pass it in config or set IPAYMU_NOTIFY_URL env var.",
+      );
+    }
+    const sandbox = config.sandbox ?? env.IPAYMU_SANDBOX === "true";
+    const returnUrl = config.returnUrl || env.IPAYMU_RETURN_URL;
+    const cancelUrl = config.cancelUrl || env.IPAYMU_CANCEL_URL;
+    return {
+      ...config,
+      va,
+      apiKey,
+      notifyUrl,
+      sandbox,
+      ...(returnUrl ? { returnUrl } : {}),
+      ...(cancelUrl ? { cancelUrl } : {}),
+    };
+  }
+
+  if (config.provider === "durianpay") {
+    const apiKey = config.apiKey || env.DURIANPAY_API_KEY;
+    if (!apiKey) {
+      throw new ConfigurationError(
+        "Durianpay apiKey is required. Pass it in config or set DURIANPAY_API_KEY env var.",
+      );
+    }
+    return { ...config, apiKey };
+  }
+
+  if (config.provider === "pivot") {
+    const merchantId = config.merchantId || env.PIVOT_MERCHANT_ID;
+    const merchantSecret = config.merchantSecret || env.PIVOT_MERCHANT_SECRET;
+    if (!merchantId || !merchantSecret) {
+      throw new ConfigurationError(
+        "Pivot merchantId and merchantSecret are required. Pass them in config or set PIVOT_MERCHANT_ID and PIVOT_MERCHANT_SECRET env vars.",
+      );
+    }
+    const sandbox = config.sandbox ?? env.PIVOT_SANDBOX === "true";
+    const callbackApiKey = config.callbackApiKey || env.PIVOT_CALLBACK_API_KEY;
+    const returnUrl = config.returnUrl || env.PIVOT_RETURN_URL;
+    return {
+      ...config,
+      merchantId,
+      merchantSecret,
+      sandbox,
+      ...(callbackApiKey ? { callbackApiKey } : {}),
+      ...(returnUrl ? { returnUrl } : {}),
+    };
+  }
+
+  if (config.provider === "paper") {
+    const clientId = config.clientId || env.PAPER_CLIENT_ID;
+    const clientSecret = config.clientSecret || env.PAPER_CLIENT_SECRET;
+    if (!clientId || !clientSecret) {
+      throw new ConfigurationError(
+        "Paper.id clientId and clientSecret are required. Pass them in config or set PAPER_CLIENT_ID and PAPER_CLIENT_SECRET env vars.",
+      );
+    }
+    const sandbox = config.sandbox ?? env.PAPER_SANDBOX === "true";
+    const callbackToken = config.callbackToken || env.PAPER_CALLBACK_TOKEN;
+    const defaultCustomerId = config.defaultCustomerId || env.PAPER_CUSTOMER_ID;
+    const defaultCustomerPhone = config.defaultCustomerPhone || env.PAPER_CUSTOMER_PHONE;
+    return {
+      ...config,
+      clientId,
+      clientSecret,
+      sandbox,
+      ...(callbackToken ? { callbackToken } : {}),
+      ...(defaultCustomerId ? { defaultCustomerId } : {}),
+      ...(defaultCustomerPhone ? { defaultCustomerPhone } : {}),
     };
   }
 
@@ -228,6 +365,28 @@ class Gateway {
         ...cfg,
         ...(options.returnUrl ? { returnUrl: options.returnUrl } : {}),
         ...(options.callbackUrl ? { callbackUrl: options.callbackUrl } : {}),
+      };
+    }
+    if (this._provider === "tripay") {
+      const callbackUrl = options.notificationUrl ?? options.callbackUrl;
+      return {
+        ...cfg,
+        ...(options.returnUrl ? { returnUrl: options.returnUrl } : {}),
+        ...(callbackUrl ? { callbackUrl } : {}),
+      };
+    }
+    if (this._provider === "ipaymu") {
+      const notifyUrl = options.notificationUrl ?? options.callbackUrl;
+      return {
+        ...cfg,
+        ...(options.returnUrl ? { returnUrl: options.returnUrl } : {}),
+        ...(notifyUrl ? { notifyUrl } : {}),
+      };
+    }
+    if (this._provider === "doit" || this._provider === "pivot") {
+      return {
+        ...cfg,
+        ...(options.returnUrl ? { returnUrl: options.returnUrl } : {}),
       };
     }
     return config;
@@ -445,13 +604,26 @@ class Gateway {
   async cancel(orderId: string): Promise<void> {
     const { provider, config, adapter } = this.assertConfigured();
 
-    if (provider !== "midtrans") {
-      throw new ProviderCapabilityError(
-        `cancel() is not supported by the ${provider} adapter.`,
-      );
+    if (provider === "midtrans") {
+      await (adapter as MidtransAdapter).cancel(orderId, config as MidtransConfig);
+      return;
+    }
+    if (provider === "doit") {
+      await (adapter as DoitAdapter).cancel(orderId, config as DoitConfig);
+      return;
+    }
+    if (provider === "durianpay") {
+      await (adapter as DurianpayAdapter).cancel(orderId, config as DurianpayConfig);
+      return;
+    }
+    if (provider === "pivot") {
+      await (adapter as PivotAdapter).cancel(orderId, config as PivotConfig);
+      return;
     }
 
-    await (adapter as MidtransAdapter).cancel(orderId, config as MidtransConfig);
+    throw new ProviderCapabilityError(
+      `cancel() is not supported by the ${provider} adapter.`,
+    );
   }
 
   async expire(orderId: string): Promise<void> {
@@ -469,13 +641,22 @@ class Gateway {
   async refund(orderId: string, options: RefundOptions = {}): Promise<void> {
     const { provider, config, adapter } = this.assertConfigured();
 
-    if (provider !== "midtrans") {
-      throw new ProviderCapabilityError(
-        `refund() is not supported by the ${provider} adapter.`,
-      );
+    if (provider === "midtrans") {
+      await (adapter as MidtransAdapter).refund(orderId, config as MidtransConfig, options);
+      return;
+    }
+    if (provider === "doit") {
+      await (adapter as DoitAdapter).refund(orderId, config as DoitConfig, options);
+      return;
+    }
+    if (provider === "durianpay") {
+      await (adapter as DurianpayAdapter).refund(orderId, config as DurianpayConfig, options);
+      return;
     }
 
-    await (adapter as MidtransAdapter).refund(orderId, config as MidtransConfig, options);
+    throw new ProviderCapabilityError(
+      `refund() is not supported by the ${provider} adapter.`,
+    );
   }
 
   async pollPaymentStatus(

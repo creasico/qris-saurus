@@ -8,25 +8,47 @@ import type {
   CreatePaymentRequest,
   CreateQrisPaymentRequest,
   CreateVirtualAccountPaymentRequest,
+  DoitConfig,
   DokuConfig,
   DuitkuConfig,
+  DurianpayConfig,
   EwalletPaymentResult,
+  IpaymuConfig,
   MidtransConfig,
+  PaperConfig,
   PaymentResult,
+  PivotConfig,
   QrisPaymentResult,
   ProviderCapabilities,
+  TripayConfig,
   VirtualAccountPaymentResult,
   WebhookResult,
   XenditConfig,
 } from "../providers/adapters/types";
 
-export type GatewayProvider = "midtrans" | "xendit" | "duitku" | "doku";
+export type GatewayProvider =
+  | "midtrans"
+  | "xendit"
+  | "duitku"
+  | "doku"
+  | "doit"
+  | "tripay"
+  | "ipaymu"
+  | "durianpay"
+  | "pivot"
+  | "paper";
 
 export type GatewayConfig =
   | ({ provider: "midtrans" } & MidtransConfig)
   | ({ provider: "xendit" } & XenditConfig)
   | ({ provider: "duitku" } & DuitkuConfig)
   | ({ provider: "doku" } & DokuConfig)
+  | ({ provider: "doit" } & DoitConfig)
+  | ({ provider: "tripay" } & TripayConfig)
+  | ({ provider: "ipaymu" } & IpaymuConfig)
+  | ({ provider: "durianpay" } & DurianpayConfig)
+  | ({ provider: "pivot" } & PivotConfig)
+  | ({ provider: "paper" } & PaperConfig)
   | ({ provider: string } & Record<string, any>);
 
 export interface ChargeOptions {

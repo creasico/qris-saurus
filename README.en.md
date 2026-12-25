@@ -15,6 +15,26 @@ A Bun/TypeScript SDK for parsing, validating, detecting providers, and transform
 
 English | [Bahasa Indonesia](./README.md)
 
+## Supported Payment Gateways
+
+<p align="center">
+  <a href="./docs/en/providers.md#midtrans"><img src="./assets/providers/midtrans.png" alt="Midtrans" width="156" /></a>&nbsp;
+  <a href="./docs/en/providers.md#xendit"><img src="./assets/providers/xendit.png" alt="Xendit" width="156" /></a>&nbsp;
+  <a href="./docs/en/providers.md#duitku"><img src="./assets/providers/duitku.png" alt="Duitku" width="156" /></a>&nbsp;
+  <a href="./docs/en/providers.md#doku"><img src="./assets/providers/doku.png" alt="DOKU" width="156" /></a>&nbsp;
+  <a href="./docs/en/providers.md#doitid"><img src="./assets/providers/doit.png" alt="doit.id" width="156" /></a>
+  <br />
+  <a href="./docs/en/providers.md#tripay"><img src="./assets/providers/tripay.png" alt="TriPay" width="156" /></a>&nbsp;
+  <a href="./docs/en/providers.md#ipaymu"><img src="./assets/providers/ipaymu.png" alt="iPaymu" width="156" /></a>&nbsp;
+  <a href="./docs/en/providers.md#durianpay"><img src="./assets/providers/durianpay.png" alt="Durianpay" width="156" /></a>&nbsp;
+  <a href="./docs/en/providers.md#pivot"><img src="./assets/providers/pivot.png" alt="Pivot" width="156" /></a>&nbsp;
+  <a href="./docs/en/providers.md#paperid"><img src="./assets/providers/paper.png" alt="Paper.id" width="156" /></a>
+</p>
+
+<p align="center">
+  See full capabilities and configuration for each gateway in <a href="./docs/en/providers.md">provider notes</a> or the <a href="#gateway--custom-providers">Gateway &amp; Custom Providers</a> section.
+</p>
+
 ## Table of Contents
 
 - [What is QRIS?](#what-is-qris)
@@ -126,13 +146,13 @@ flowchart TD
     G --> H["serialize()\n→ Dynamic QRIS String"]
 ```
 
-The library supports two modes: **local transformation** from static QRIS into valid dynamic QRIS, and **gateway payments** for creating dynamic QRIS directly through providers such as Midtrans, Xendit, Duitku, and DOKU.
+The library supports two modes: **local transformation** from static QRIS into valid dynamic QRIS, and **gateway payments** for creating payments directly through providers such as Midtrans, Xendit, Duitku, DOKU, doit.id, TriPay, iPaymu, Durianpay, Pivot, and Paper.id.
 
 ## Goals
 
 - Transform static QRIS into dynamic QRIS locally
 - Keep the payload valid with the correct CRC
-- Provide a provider-aware foundation for ShopeePay, GoPay, Midtrans, Xendit, Duitku, and DOKU
+- Provide a provider-aware foundation for ShopeePay, GoPay, Midtrans, Xendit, Duitku, DOKU, doit.id, TriPay, iPaymu, Durianpay, Pivot, and Paper.id
 - Be easy to import from other Bun/TypeScript projects
 
 ## Install
@@ -420,7 +440,7 @@ try {
 
 ## Gateway & Custom Providers
 
-The SDK provides a `gateway` singleton to simplify integrating various providers (Midtrans, Xendit, Duitku, DOKU) through a single centralized interface. The gateway delegates calls to the adapter without needing manual provider checks in your code:
+The SDK provides a `gateway` singleton to simplify integrating various providers (Midtrans, Xendit, Duitku, DOKU, doit.id, TriPay, iPaymu, Durianpay, Pivot, Paper.id) through a single centralized interface. The gateway delegates calls to the adapter without needing manual provider checks in your code:
 
 ```ts
 import { gateway } from "qris-saurus";
@@ -489,7 +509,7 @@ Beyond the legacy QRIS gateway API (`charge()` / `createDynamicQr()`), `qris-sau
 - `gateway.createPayment()` handles direct API/custom UI payments (`qris`, `virtual_account`, `ewallet`).
 - Typed helpers: `createQrisPayment()`, `createVirtualAccount()`, `createEwallet()`.
 - `gateway.createCheckout()` / `gateway.createHostedCheckout()` handles provider-hosted checkout/payment pages.
-- Built-in direct method coverage: Midtrans VA/GoPay/ShopeePay, Xendit VA/e-wallet, Duitku VA/e-wallet, and DOKU VA/DANA/ShopeePay.
+- Built-in direct method coverage: Midtrans VA/GoPay/ShopeePay, Xendit VA/e-wallet, Duitku VA/e-wallet, DOKU VA/DANA/ShopeePay, doit.id QRIS/VA/hosted checkout, TriPay QRIS/VA/e-wallet, iPaymu QRIS/VA/hosted checkout, Durianpay QRIS/VA/e-wallet/Payment Links, Pivot QRIS/VA/e-wallet/Payment UI, and Paper.id PayPer hosted checkout.
 - Webhooks remain the source of truth; redirects and polling are UX/fallback only.
 
 ```ts

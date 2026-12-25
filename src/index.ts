@@ -6,11 +6,17 @@ export * from "./core/types";
 export * from "./core/validator";
 
 // Provider exports (adapters under 'Adapter' namespace)
+export * from "./providers/adapters/doit";
 export * from "./providers/adapters/doku";
 export * from "./providers/adapters/duitku";
+export * from "./providers/adapters/durianpay";
+export * from "./providers/adapters/ipaymu";
 export * from "./providers/adapters/midtrans";
+export * from "./providers/adapters/paper";
+export * from "./providers/adapters/pivot";
 export * from "./providers/adapters/poller";
 export * from "./providers/adapters/token-manager";
+export * from "./providers/adapters/tripay";
 export * from "./providers/adapters/xendit";
 export * from "./providers/base";
 export * from "./providers/registry";

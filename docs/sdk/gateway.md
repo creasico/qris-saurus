@@ -191,11 +191,17 @@ src/
     ├── xendit.ts
     ├── duitku.ts
     └── adapters/
-        ├── types.ts         ← MidtransConfig, XenditConfig, DuitkuConfig,
-        │                       ApiQrCreateOptions, ApiQrResult
+        ├── types.ts         ← Config & result types untuk semua gateway
         ├── midtrans.ts      ← MidtransAdapter, midtransAdapter
         ├── xendit.ts        ← XenditAdapter, xenditAdapter
-        └── duitku.ts        ← DuitkuAdapter, duitkuAdapter
+        ├── duitku.ts        ← DuitkuAdapter, duitkuAdapter
+        ├── doku.ts          ← DokuAdapter, dokuAdapter
+        ├── doit.ts          ← DoitAdapter, doitAdapter
+        ├── tripay.ts        ← TripayAdapter, tripayAdapter
+        ├── ipaymu.ts        ← IpaymuAdapter, ipaymuAdapter
+        ├── durianpay.ts     ← DurianpayAdapter, durianpayAdapter
+        ├── pivot.ts         ← PivotAdapter, pivotAdapter
+        └── paper.ts         ← PaperAdapter, paperAdapter
 ```
 
 ### Tipe
@@ -580,9 +586,15 @@ async function fetchWithRetry(url: string, init: RequestInit, tokenManager: Toke
 
 ## Referensi API resmi
 
-| Gateway  | Dokumen API                                          |
-| -------- | ---------------------------------------------------- |
-| Midtrans | https://docs.midtrans.com/reference/qris             |
-| Xendit   | https://developers.xendit.co/api-reference/#qr-codes |
-| Duitku   | https://docs.duitku.com                              |
-| DOKU     | https://developers.doku.com                          |
+| Gateway   | Dokumen API                                                   |
+| --------- | ------------------------------------------------------------- |
+| Midtrans  | https://docs.midtrans.com/reference/qris                      |
+| Xendit    | https://developers.xendit.co/api-reference/#qr-codes          |
+| Duitku    | https://docs.duitku.com                                       |
+| DOKU      | https://developers.doku.com                                   |
+| doit.id   | https://doit.id/docs/                                         |
+| TriPay    | https://tripay.co.id/developer                                |
+| iPaymu    | https://ipaymu.com/api-collection                             |
+| Durianpay | https://docs.durianpay.id                                     |
+| Pivot     | https://pivot-payment.gitbook.io/pivot-docs/                  |
+| Paper.id  | https://open-api-paper-id.readme.io/reference/get-started     |
