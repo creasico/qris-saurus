@@ -131,13 +131,13 @@ flowchart TD
     G --> H["serialize()\n→ String QRIS Dinamis"]
 ```
 
-Library ini mendukung dua mode: **transformasi lokal** dari QRIS statis menjadi QRIS dinamis, dan **pembayaran gateway** untuk membuat QRIS dinamis langsung lewat API provider seperti Midtrans, Xendit, Duitku, dan DOKU.
+Library ini mendukung dua mode: **transformasi lokal** dari QRIS statis menjadi QRIS dinamis, dan **pembayaran gateway** untuk membuat pembayaran langsung lewat API provider seperti Midtrans, Xendit, Duitku, DOKU, doit.id, TriPay, iPaymu, Durianpay, Pivot, dan Paper.id.
 
 ## Tujuan
 
 - Mengubah QRIS statis menjadi QRIS dinamis secara lokal
 - Memastikan payload tetap valid dengan CRC yang benar
-- Menyediakan fondasi provider-aware untuk ShopeePay, GoPay, Midtrans, Xendit, Duitku, dan DOKU
+- Menyediakan fondasi provider-aware untuk ShopeePay, GoPay, Midtrans, Xendit, Duitku, DOKU, doit.id, TriPay, iPaymu, Durianpay, Pivot, dan Paper.id
 - Mudah di-import dari project Bun/TypeScript lain
 
 ## Cara kerja
@@ -591,7 +591,7 @@ try {
 
 ## Gateway & custom provider
 
-SDK ini menyediakan `gateway` singleton untuk mempermudah integrasi berbagai provider (Midtrans, Xendit, Duitku, DOKU) melalui satu _interface_ yang terpusat. Gateway mendelegasikan panggilan ke adapter tanpa perlu pengecekan provider secara manual di kodemu.
+SDK ini menyediakan `gateway` singleton untuk mempermudah integrasi berbagai provider (Midtrans, Xendit, Duitku, DOKU, doit.id, TriPay, iPaymu, Durianpay, Pivot, Paper.id) melalui satu _interface_ yang terpusat. Gateway mendelegasikan panggilan ke adapter tanpa perlu pengecekan provider secara manual di kodemu.
 
 ### Pembayaran gateway
 
@@ -601,6 +601,12 @@ SDK ini menyediakan `gateway` singleton untuk mempermudah integrasi berbagai pro
 | Xendit | `xendit` | Ya, QR Code API + VA direct + e-wallet direct + hosted invoice | Ya, QRIS polling + webhook callback token | `x-callback-token` bila `callbackToken` diset | `secretKey`, `callbackToken?` | VA direct memakai BCA/BNI/BRI/Mandiri/Permata; e-wallet direct memakai `ID_OVO`, `ID_DANA`, `ID_LINKAJA`, `ID_SHOPEEPAY`. CIMB VA tetap guarded. |
 | Duitku | `duitku` | Ya, Direct API `/v2/inquiry` QRIS + VA + e-wallet | Ya, `/transactionStatus` | HMAC-SHA256 dari `merchantCode + amount + merchantOrderId` | `merchantCode`, `merchantKey`, `returnUrl`, `callbackUrl`, `sandbox?` | QRIS default `SP`; VA memakai `BC`, `I1`, `BR`, `M2`, `BT`, `B1`; e-wallet memakai `OV`, `SA`, `DA`, `LF`. |
 | DOKU | `doku` | Ya, SNAP QRIS MPM Generate + VA direct + e-wallet DANA/ShopeePay | Ya, QRIS MPM Query + helper VA/e-wallet status | HMAC-SHA512 SNAP dari method, path, token, body hash, timestamp | `clientId`, `clientSecret`, `privateKey`, `merchantId`, `terminalId`, `virtualAccountPartnerServiceId?`, `webhookPath?`, `sandbox?` | Access token B2B ditandatangani RSA-SHA256 dan dicache otomatis; VA direct butuh BIN merchant; OVO tetap guarded karena perlu binding/tokenization. |
+| doit.id | `doit` | Ya, `/v1/payments` QRIS + VA (tanpa BCA) + hosted checkout | Ya, `GET /v1/payments/{id}` | `PayBridge-Signature` HMAC-SHA256 + timestamp window | `apiKey`, `webhookSecret?` | Environment mengikuti prefix key (`pb_test_` / `pb_live_`); mendukung `cancel()`, `refund()`, dan `regenerateQr()`. |
+| TriPay | `tripay` | Ya, Closed Payment QRIS + VA + OVO/DANA/ShopeePay | Ya, `GET /transaction/detail` | `X-Callback-Signature` HMAC-SHA256 + `X-Callback-Event` | `apiKey`, `privateKey`, `merchantCode`, `sandbox?` | QRIS mendukung `QRIS`, `QRISC`, `QRIS2`, `QRIS_SHOPEEPAY`. |
+| iPaymu | `ipaymu` | Ya, Direct API QRIS (`mpm`) + VA + Redirect checkout | Ya, `POST /api/v2/transaction` | Sorted-key JSON HMAC-SHA256 memakai `va` | `va`, `apiKey`, `notifyUrl`, `sandbox?` | Status `1`, `6`, `7` dinormalisasi menjadi `paid`. |
+| Durianpay | `durianpay` | Ya, Orders + Charge QRIS + VA + e-wallet + Payment Link | Ya, `GET /v1/payments/{id}` | HMAC-SHA256(`payment_id\|amount`, `apiKey`) | `apiKey` | QRIS memakai `qr_code` (EMVCo) dan `qr_string` (base64 PNG); mendukung `cancel()` dan `refund()`. |
+| Pivot | `pivot` | Ya, Payment Session QR + VA + DANA/ShopeePay/OVO + Redirect UI | Ya, `GET /v2/payments/{id}` | Header `X-API-Key` | `merchantId`, `merchantSecret`, `callbackApiKey?`, `sandbox?` | OAuth B2B token (`POST /v1/access-token`) dicache via `tokenManager`; mendukung `cancel()`. |
+| Paper.id | `paper` | Via PayPer hosted checkout (`createCheckout()`) | Ya, `GET /api/v1/sales-invoices/{id}` | Opsional `callbackToken` header | `clientId`, `clientSecret`, `sandbox?` | Direct QRIS/VA/e-wallet di-guard; webhook Paper.id tanpa `callbackToken` mengembalikan `valid: false` agar direkonsiliasi lewat `status()`. |
 
 Semua provider memakai method gateway yang sama:
 

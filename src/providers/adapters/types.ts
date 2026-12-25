@@ -69,6 +69,96 @@ export interface DuitkuConfig {
   merchantUserInfo?: string;
 }
 
+export interface DoitConfig {
+  /** doit.id API key (`pb_test_...` for sandbox, `pb_live_...` for live). */
+  apiKey: string;
+  /** Webhook signing secret from doit.id portal (Developer menu). */
+  webhookSecret?: string;
+  /** Maximum allowed `PayBridge-Signature` timestamp skew in ms. Default: 5 minutes. */
+  webhookMaxTimestampSkewMs?: number;
+  /** Optional default return URL shown on doit.id hosted checkout page. */
+  returnUrl?: string;
+  /** Optional base URL override. Default: https://pay.doit.id */
+  baseUrl?: string;
+}
+
+export interface TripayConfig {
+  /** TriPay merchant API key (Bearer token). */
+  apiKey: string;
+  /** TriPay merchant private key used for HMAC-SHA256 request and callback signatures. */
+  privateKey: string;
+  /** TriPay merchant code, e.g. T0001. */
+  merchantCode: string;
+  /** Gunakan sandbox endpoint (`https://tripay.co.id/api-sandbox`). Default: false */
+  sandbox?: boolean;
+  /** TriPay QRIS channel code. Default: `QRIS` */
+  qrisChannel?: "QRIS" | "QRISC" | "QRIS2" | "QRIS_SHOPEEPAY";
+  /** Optional default callback URL for payment notifications. */
+  callbackUrl?: string;
+  /** Optional default redirect URL after payment. */
+  returnUrl?: string;
+}
+
+export interface IpaymuConfig {
+  /** iPaymu merchant Virtual Account number (also used as callback HMAC secret). */
+  va: string;
+  /** iPaymu API key used for outbound request signatures. */
+  apiKey: string;
+  /** Webhook callback URL (`notifyUrl`), required for payment creation. */
+  notifyUrl: string;
+  /** Optional default return URL for hosted checkout (`POST /api/v2/payment`). */
+  returnUrl?: string;
+  /** Optional default cancel URL for hosted checkout. */
+  cancelUrl?: string;
+  /** Gunakan sandbox endpoint (`https://sandbox.ipaymu.com/api/v2`). Default: false */
+  sandbox?: boolean;
+  /** Custom fee bearer (`MERCHANT` or `BUYER`). */
+  feeDirection?: "MERCHANT" | "BUYER";
+}
+
+export interface DurianpayConfig {
+  /** Durianpay API key (`dp_test_...` for sandbox, `dp_live_...` for live). */
+  apiKey: string;
+  /** Optional base URL for Durianpay Payment Links. Default: https://links.durianpay.id/payment */
+  paymentLinkBaseUrl?: string;
+}
+
+export interface PivotConfig {
+  /** Pivot merchant/client ID sent in `X-MERCHANT-ID`. */
+  merchantId: string;
+  /** Pivot merchant/client secret sent in `X-MERCHANT-SECRET`. */
+  merchantSecret: string;
+  /** Callback API key sent by Pivot in the `X-API-Key` webhook header. */
+  callbackApiKey?: string;
+  /** Gunakan sandbox endpoint (`https://api-stg.pivot-payment.com`). Default: false */
+  sandbox?: boolean;
+  /** Default redirect URL used for Pivot payment sessions. */
+  returnUrl?: string;
+  /** Optional statement descriptor (max 20 characters). */
+  statementDescriptor?: string;
+}
+
+export interface PaperConfig {
+  /** Paper.id Open API `client_id` header. */
+  clientId: string;
+  /** Paper.id Open API `client_secret` header. */
+  clientSecret: string;
+  /** Gunakan staging endpoint (`https://open-api.stag-v2.paper.id`). Default: false */
+  sandbox?: boolean;
+  /** Default Paper.id customer/partner ID when not provided in request metadata. */
+  defaultCustomerId?: string;
+  /** Default customer phone number when not provided in checkout request. */
+  defaultCustomerPhone?: string;
+  /**
+   * Optional shared token to authenticate webhook requests (e.g. via a reverse proxy header).
+   * Paper.id Open API does not natively sign webhook payloads; if omitted, `parseWebhook()`
+   * returns `valid: false` so callers reconcile via `checkPaymentStatus()`.
+   */
+  callbackToken?: string;
+  /** Header name carrying `callbackToken`. Default: `x-callback-token` */
+  callbackTokenHeader?: string;
+}
+
 export type PaymentMethod = "qris" | "virtual_account" | "ewallet" | "payment_link";
 
 export type VirtualAccountBank =

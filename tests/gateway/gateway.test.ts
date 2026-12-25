@@ -50,6 +50,66 @@ describe("gateway.configure", () => {
     ).not.toThrow();
   });
 
+  test("succeeds with doit, tripay, ipaymu, durianpay, pivot, and paper configs", () => {
+    expect(() => gateway.configure({ provider: "doit", apiKey: "pb_test_123" })).not.toThrow();
+    gateway.reset();
+
+    expect(() =>
+      gateway.configure({
+        provider: "tripay",
+        apiKey: "DEV-key",
+        privateKey: "DEV-priv",
+        merchantCode: "T0001",
+        sandbox: true,
+      }),
+    ).not.toThrow();
+    gateway.reset();
+
+    expect(() =>
+      gateway.configure({
+        provider: "ipaymu",
+        va: "1179000899",
+        apiKey: "SANDBOX-KEY",
+        notifyUrl: "https://example.com/webhooks/ipaymu",
+        sandbox: true,
+      }),
+    ).not.toThrow();
+    gateway.reset();
+
+    expect(() => gateway.configure({ provider: "durianpay", apiKey: "dp_test_123" })).not.toThrow();
+    gateway.reset();
+
+    expect(() =>
+      gateway.configure({
+        provider: "pivot",
+        merchantId: "merchant-1",
+        merchantSecret: "secret-1",
+        sandbox: true,
+      }),
+    ).not.toThrow();
+    gateway.reset();
+
+    expect(() =>
+      gateway.configure({
+        provider: "paper",
+        clientId: "client-1",
+        clientSecret: "secret-1",
+        sandbox: true,
+      }),
+    ).not.toThrow();
+  });
+
+  test("throws ConfigurationError when required credentials are missing on new providers", () => {
+    expect(() =>
+      gateway.configure({
+        provider: "ipaymu",
+        va: "1179000899",
+        apiKey: "SANDBOX-KEY",
+        notifyUrl: "",
+      }),
+    ).toThrow(ConfigurationError);
+  });
+
   test("throws ConfigurationError on double configure", () => {
     gateway.configure({ provider: "midtrans", serverKey: "SB-test", sandbox: true });
     expect(() =>
@@ -215,6 +275,56 @@ describe("gateway env-var auto-config", () => {
       else delete process.env.DOKU_TERMINAL_ID;
     }
   });
+
+  test("reads env vars for doit, tripay, ipaymu, durianpay, pivot, and paper", () => {
+    const envKeys = [
+      "DOIT_API_KEY",
+      "TRIPAY_API_KEY",
+      "TRIPAY_PRIVATE_KEY",
+      "TRIPAY_MERCHANT_CODE",
+      "IPAYMU_VA",
+      "IPAYMU_API_KEY",
+      "IPAYMU_NOTIFY_URL",
+      "DURIANPAY_API_KEY",
+      "PIVOT_MERCHANT_ID",
+      "PIVOT_MERCHANT_SECRET",
+      "PAPER_CLIENT_ID",
+      "PAPER_CLIENT_SECRET",
+    ] as const;
+    const saved = Object.fromEntries(envKeys.map((k) => [k, process.env[k]]));
+
+    process.env.DOIT_API_KEY = "pb_test_env";
+    process.env.TRIPAY_API_KEY = "tp_api";
+    process.env.TRIPAY_PRIVATE_KEY = "tp_priv";
+    process.env.TRIPAY_MERCHANT_CODE = "T0001";
+    process.env.IPAYMU_VA = "1179000899";
+    process.env.IPAYMU_API_KEY = "ip_key";
+    process.env.IPAYMU_NOTIFY_URL = "https://example.com/notify";
+    process.env.DURIANPAY_API_KEY = "dp_test_env";
+    process.env.PIVOT_MERCHANT_ID = "pv_id";
+    process.env.PIVOT_MERCHANT_SECRET = "pv_sec";
+    process.env.PAPER_CLIENT_ID = "pp_id";
+    process.env.PAPER_CLIENT_SECRET = "pp_sec";
+
+    try {
+      expect(() => gateway.configure({ provider: "doit", apiKey: "" })).not.toThrow();
+      gateway.reset();
+      expect(() => gateway.configure({ provider: "tripay", apiKey: "", privateKey: "", merchantCode: "" })).not.toThrow();
+      gateway.reset();
+      expect(() => gateway.configure({ provider: "ipaymu", va: "", apiKey: "", notifyUrl: "" })).not.toThrow();
+      gateway.reset();
+      expect(() => gateway.configure({ provider: "durianpay", apiKey: "" })).not.toThrow();
+      gateway.reset();
+      expect(() => gateway.configure({ provider: "pivot", merchantId: "", merchantSecret: "" })).not.toThrow();
+      gateway.reset();
+      expect(() => gateway.configure({ provider: "paper", clientId: "", clientSecret: "" })).not.toThrow();
+    } finally {
+      for (const k of envKeys) {
+        if (saved[k] !== undefined) process.env[k] = saved[k];
+        else delete process.env[k];
+      }
+    }
+  });
 });
 
 // ─── toDynamic (local only) ──────────────────────────────────────────────────
@@ -303,6 +413,51 @@ describe("gateway provider capabilities", () => {
       callbackUrl: "https://example.com/callback",
     });
     await expect(gateway.refund("INV-001")).rejects.toThrow(ProviderCapabilityError);
+  });
+
+  test("enforces new provider capability guards before network calls", async () => {
+    gateway.configure({ provider: "doit", apiKey: "pb_test_123" });
+    await expect(
+      gateway.createVirtualAccount({ orderId: "INV-BCA", amount: 50000, bank: "bca" }),
+    ).rejects.toThrow(ProviderCapabilityError);
+    gateway.reset();
+
+    gateway.configure({ provider: "paper", clientId: "c", clientSecret: "s", sandbox: true });
+    await expect(gateway.charge("INV-QR", 50000)).rejects.toThrow(ProviderCapabilityError);
+    await expect(gateway.createQrisPayment({ orderId: "INV-QR", amount: 50000 })).rejects.toThrow(
+      ProviderCapabilityError,
+    );
+    await expect(gateway.cancel("INV-1")).rejects.toThrow(ProviderCapabilityError);
+    await expect(gateway.refund("INV-1")).rejects.toThrow(ProviderCapabilityError);
+    gateway.reset();
+
+    gateway.configure({
+      provider: "tripay",
+      apiKey: "k",
+      privateKey: "p",
+      merchantCode: "T0001",
+      sandbox: true,
+    });
+    await expect(
+      gateway.createEwallet({ orderId: "INV-GP", amount: 50000, channel: "gopay" }),
+    ).rejects.toThrow(ProviderCapabilityError);
+    await expect(gateway.createCheckout({ orderId: "INV-CO", amount: 50000 })).rejects.toThrow(
+      ProviderCapabilityError,
+    );
+    await expect(gateway.cancel("INV-1")).rejects.toThrow(ProviderCapabilityError);
+    await expect(gateway.refund("INV-1")).rejects.toThrow(ProviderCapabilityError);
+  });
+
+  test("cannot register custom provider with any new built-in provider name", () => {
+    const dummyFactory = () => ({
+      createDynamicQr: async () => ({ qrisString: "", gatewayOrderId: "", raw: {} }),
+      checkPaymentStatus: async () => ({ orderId: "", status: "pending" as const, raw: {} }),
+      pollPaymentStatus: async () => ({ orderId: "", status: "pending" as const, raw: {} }),
+      parseWebhook: () => ({ valid: false, orderId: "", status: "pending" as const, raw: {} }),
+    });
+    for (const name of ["doit", "tripay", "ipaymu", "durianpay", "pivot", "paper"]) {
+      expect(() => Gateway.registerProvider(name, dummyFactory)).toThrow(ConfigurationError);
+    }
   });
 });
 

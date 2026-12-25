@@ -78,6 +78,62 @@ function configFromEnv(provider: string): GatewayConfig {
       sandbox: process.env.DOKU_SANDBOX !== "false",
     };
   }
+  if (provider === "doit") {
+    return {
+      provider: "doit",
+      apiKey: required("DOIT_API_KEY"),
+      webhookSecret: optional("DOIT_WEBHOOK_SECRET"),
+      returnUrl: optional("DOIT_RETURN_URL") ?? optional("SANDBOX_RETURN_URL"),
+    };
+  }
+  if (provider === "tripay") {
+    return {
+      provider: "tripay",
+      apiKey: required("TRIPAY_API_KEY"),
+      privateKey: required("TRIPAY_PRIVATE_KEY"),
+      merchantCode: required("TRIPAY_MERCHANT_CODE"),
+      callbackUrl: optional("TRIPAY_CALLBACK_URL") ?? optional("SANDBOX_CALLBACK_URL"),
+      returnUrl: optional("TRIPAY_RETURN_URL") ?? optional("SANDBOX_RETURN_URL"),
+      sandbox: process.env.TRIPAY_SANDBOX !== "false",
+    };
+  }
+  if (provider === "ipaymu") {
+    return {
+      provider: "ipaymu",
+      va: required("IPAYMU_VA"),
+      apiKey: required("IPAYMU_API_KEY"),
+      notifyUrl: optional("IPAYMU_NOTIFY_URL") ?? required("SANDBOX_CALLBACK_URL"),
+      returnUrl: optional("IPAYMU_RETURN_URL") ?? optional("SANDBOX_RETURN_URL"),
+      sandbox: process.env.IPAYMU_SANDBOX !== "false",
+    };
+  }
+  if (provider === "durianpay") {
+    return {
+      provider: "durianpay",
+      apiKey: required("DURIANPAY_API_KEY"),
+    };
+  }
+  if (provider === "pivot") {
+    return {
+      provider: "pivot",
+      merchantId: required("PIVOT_MERCHANT_ID"),
+      merchantSecret: required("PIVOT_MERCHANT_SECRET"),
+      callbackApiKey: optional("PIVOT_CALLBACK_API_KEY"),
+      returnUrl: optional("PIVOT_RETURN_URL") ?? optional("SANDBOX_RETURN_URL"),
+      sandbox: process.env.PIVOT_SANDBOX !== "false",
+    };
+  }
+  if (provider === "paper") {
+    return {
+      provider: "paper",
+      clientId: required("PAPER_CLIENT_ID"),
+      clientSecret: required("PAPER_CLIENT_SECRET"),
+      callbackToken: optional("PAPER_CALLBACK_TOKEN"),
+      defaultCustomerId: optional("PAPER_CUSTOMER_ID"),
+      defaultCustomerPhone: optional("PAPER_CUSTOMER_PHONE") ?? optional("SANDBOX_CUSTOMER_PHONE"),
+      sandbox: process.env.PAPER_SANDBOX !== "false",
+    };
+  }
   throw new Error(`Unsupported SANDBOX_PROVIDER: ${provider}`);
 }
 
@@ -97,7 +153,7 @@ async function main() {
   const methods = sandboxMethods();
   const amount = sandboxAmount();
 
-  if (methods.has("qris")) {
+  if (methods.has("qris") && capabilities.qris) {
     const qris = await gateway.createQrisPayment({
       orderId: `SDK-SANDBOX-QRIS-${now}`,
       amount,

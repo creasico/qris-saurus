@@ -33,7 +33,7 @@
     "pre-commit": "bunx lint-staged"
   },
   "lint-staged": {
-    "src/**/*.ts": "bun run typecheck"
+    "src/**/*.ts": "sh -c 'bun run typecheck' --"
   },
   "devDependencies": {
     "@types/qrcode": "^1.5.6",
