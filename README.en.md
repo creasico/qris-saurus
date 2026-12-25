@@ -15,6 +15,26 @@ A Bun/TypeScript SDK for parsing, validating, detecting providers, and transform
 
 English | [Bahasa Indonesia](./README.md)
 
+## Supported Payment Gateways
+
+<p align="center">
+  <a href="./docs/en/providers.md#midtrans"><img src="./assets/providers/midtrans.png" alt="Midtrans" width="156" /></a>&nbsp;
+  <a href="./docs/en/providers.md#xendit"><img src="./assets/providers/xendit.png" alt="Xendit" width="156" /></a>&nbsp;
+  <a href="./docs/en/providers.md#duitku"><img src="./assets/providers/duitku.png" alt="Duitku" width="156" /></a>&nbsp;
+  <a href="./docs/en/providers.md#doku"><img src="./assets/providers/doku.png" alt="DOKU" width="156" /></a>&nbsp;
+  <a href="./docs/en/providers.md#doitid"><img src="./assets/providers/doit.png" alt="doit.id" width="156" /></a>
+  <br />
+  <a href="./docs/en/providers.md#tripay"><img src="./assets/providers/tripay.png" alt="TriPay" width="156" /></a>&nbsp;
+  <a href="./docs/en/providers.md#ipaymu"><img src="./assets/providers/ipaymu.png" alt="iPaymu" width="156" /></a>&nbsp;
+  <a href="./docs/en/providers.md#durianpay"><img src="./assets/providers/durianpay.png" alt="Durianpay" width="156" /></a>&nbsp;
+  <a href="./docs/en/providers.md#pivot"><img src="./assets/providers/pivot.png" alt="Pivot" width="156" /></a>&nbsp;
+  <a href="./docs/en/providers.md#paperid"><img src="./assets/providers/paper.png" alt="Paper.id" width="156" /></a>
+</p>
+
+<p align="center">
+  See full capabilities and configuration for each gateway in <a href="./docs/en/providers.md">provider notes</a> or the <a href="#gateway--custom-providers">Gateway &amp; Custom Providers</a> section.
+</p>
+
 ## Table of Contents
 
 - [What is QRIS?](#what-is-qris)

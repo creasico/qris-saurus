@@ -15,6 +15,26 @@ Bun/TypeScript SDK untuk parse, validasi, deteksi provider, dan transformasi QRI
 
 [English](./README.en.md) | Bahasa Indonesia
 
+## Payment Gateway yang Didukung
+
+<p align="center">
+  <a href="./docs/providers.md#midtrans"><img src="./assets/providers/midtrans.png" alt="Midtrans" width="156" /></a>&nbsp;
+  <a href="./docs/providers.md#xendit"><img src="./assets/providers/xendit.png" alt="Xendit" width="156" /></a>&nbsp;
+  <a href="./docs/providers.md#duitku"><img src="./assets/providers/duitku.png" alt="Duitku" width="156" /></a>&nbsp;
+  <a href="./docs/providers.md#doku"><img src="./assets/providers/doku.png" alt="DOKU" width="156" /></a>&nbsp;
+  <a href="./docs/providers.md#doitid"><img src="./assets/providers/doit.png" alt="doit.id" width="156" /></a>
+  <br />
+  <a href="./docs/providers.md#tripay"><img src="./assets/providers/tripay.png" alt="TriPay" width="156" /></a>&nbsp;
+  <a href="./docs/providers.md#ipaymu"><img src="./assets/providers/ipaymu.png" alt="iPaymu" width="156" /></a>&nbsp;
+  <a href="./docs/providers.md#durianpay"><img src="./assets/providers/durianpay.png" alt="Durianpay" width="156" /></a>&nbsp;
+  <a href="./docs/providers.md#pivot"><img src="./assets/providers/pivot.png" alt="Pivot" width="156" /></a>&nbsp;
+  <a href="./docs/providers.md#paperid"><img src="./assets/providers/paper.png" alt="Paper.id" width="156" /></a>
+</p>
+
+<p align="center">
+  Lihat detail kemampuan dan konfigurasi setiap gateway di <a href="./docs/providers.md">catatan provider</a> atau bagian <a href="#gateway--custom-provider">Gateway &amp; custom provider</a>.
+</p>
+
 ## Daftar isi
 
 - [Apa itu QRIS?](#apa-itu-qris)
