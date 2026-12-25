@@ -103,18 +103,12 @@ jobs:
             fi
           fi
 
-      - name: Setup Node.js for optional npm publish
+      - name: Setup Node.js for npm Trusted Publishing
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
-          registry-url: "https://registry.npmjs.org"
+          node-version: "24"
 
-      - name: Publish to npm (when NPM_TOKEN secret is configured)
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Publish to npm via OIDC Trusted Publishing
         run: |
-          if [ -n "$NODE_AUTH_TOKEN" ]; then
-            npm publish --provenance --access public
-          else
-            echo "NPM_TOKEN secret is not configured; skipping npm publish."
-          fi
+          npm --version
+          npm publish --provenance --access public
